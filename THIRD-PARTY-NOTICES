@@ -1,0 +1,17 @@
+THIRD-PARTY NOTICES
+===================
+
+This project loads the following third-party libraries via jsDelivr CDN with
+Subresource Integrity (SRI) verification:
+
+1. Chart.js (v4.5.1)
+   - URL: https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js
+   - Repository: https://github.com/chartjs/Chart.js
+   - License: MIT License
+   - Copyright (c) 2014-2025 Chart.js Contributors
+
+2. JSZip (v3.10.1)
+   - URL: https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js
+   - Repository: https://github.com/Stuk/jszip
+   - License: MIT License (dual-licensed under MIT or GPLv3; used under MIT)
+   - Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>太陽軌道 ARビューア ＆ 天空日照グラフツール</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./diagnostics.css">
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <div class="brand">
+        <img src="./favicon.svg" alt="" class="brand-icon">
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">太陽軌道 ARビューア</h1>
+          <p class="brand-sub" data-i18n="appSubtitle">天空日照グラフツール v0.1.0</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Theme">☀️</button>
+      </div>
+    </header>
+
+    <section class="card" aria-labelledby="overviewHeading">
+      <h2 id="overviewHeading" data-i18n="overviewTitle">アプリ概要</h2>
+      <p data-i18n="overviewDesc">
+        スマートフォンのカメラ・方位センサーとオフライン天文計算を組み合わせ、夏至・冬至・春分秋分・本日の太陽軌道をAR表示し、周辺建物の影を考慮したサンパス図と月別日照時間グラフを作成します。
+      </p>
+      <ul class="feature-list">
+        <li data-i18n="feat1">完全ローカル計算：カメラ映像・GPS・スカイラインは外部送信されません</li>
+        <li data-i18n="feat2">手動方位オフセット・実太陽ワンタップ較正で磁気誤差を補正</li>
+        <li data-i18n="feat3">PCやセンサー非対応端末でもシミュレータモード＆デモ建物データで検証可能</li>
+      </ul>
+      <div class="warn-box">
+        <strong data-i18n="disclaimerHead">免責事項（必読）</strong>
+        <span data-i18n="disclaimerBody">
+          本アプリは簡易的な日照確認・参考用途です。特に鉄筋コンクリート造や鉄骨付近では磁気コンパスに大きな誤差が生じるため、手動方位較正を併用してください。法的日影規制や正確な採光計算には専門CAD・日影計算ソフトを使用してください。
+        </span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="consentHeading">
+      <h2 id="consentHeading" data-i18n="consentTitle">利用規約・プライバシー同意</h2>
+      <div class="legal-links">
+        <a href="./legal/terms.html" data-i18n="termsLink">利用規約を読む</a>
+        <a href="./legal/privacy.html" data-i18n="privacyLink">プライバシーポリシーを読む</a>
+      </div>
+      <label class="consent-label" for="agreeCheck">
+        <input type="checkbox" id="agreeCheck">
+        <span data-i18n="agreeLabel">利用規約・プライバシーポリシーおよび免責事項を確認し同意します。</span>
+      </label>
+      <div class="btn-stack">
+        <button type="button" id="startDiagBtn" class="btn btn-primary" disabled data-i18n="startDiagBtn">
+          センサーチェック開始
+        </button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="diagHeading">
+      <h2 id="diagHeading" data-i18n="diagTitle">センサー・権限チェック</h2>
+      <ul class="diag-list">
+        <li class="diag-item" id="diagHttps">
+          <div>
+            <strong data-i18n="checkHttps">HTTPS / セキュア環境</strong>
+            <span class="diag-detail" id="diagHttpsDetail">-</span>
+          </div>
+          <span class="badge" id="diagHttpsBadge" data-i18n="statusPending">未実施</span>
+        </li>
+        <li class="diag-item" id="diagOrientation">
+          <div>
+            <strong data-i18n="checkOrientation">方位・傾きセンサー</strong>
+            <span class="diag-detail" id="diagOrientationDetail">-</span>
+          </div>
+          <span class="badge" id="diagOrientationBadge" data-i18n="statusPending">未実施</span>
+        </li>
+        <li class="diag-item" id="diagCamera">
+          <div>
+            <strong data-i18n="checkCamera">背面カメラ</strong>
+            <span class="diag-detail" id="diagCameraDetail">-</span>
+          </div>
+          <span class="badge" id="diagCameraBadge" data-i18n="statusPending">未実施</span>
+        </li>
+        <li class="diag-item" id="diagGps">
+          <div>
+            <strong data-i18n="checkGps">GPS位置情報（任意）</strong>
+            <span class="diag-detail" id="diagGpsDetail">-</span>
+          </div>
+          <span class="badge" id="diagGpsBadge" data-i18n="statusPending">未実施</span>
+        </li>
+      </ul>
+
+      <div id="diagStatus" class="status-banner" role="status" aria-live="polite" data-i18n="statusInitial">
+        規約に同意後、「センサーチェック開始」または「サンパス・シミュレータモードで進む」を選択してください。
+      </div>
+
+      <div class="btn-stack">
+        <button type="button" id="proceedArBtn" class="btn btn-success" disabled data-i18n="proceedArBtn">
+          ARビューへ進む
+        </button>
+        <button type="button" id="proceedSimBtn" class="btn btn-secondary" disabled data-i18n="proceedSimBtn">
+          サンパス・シミュレータモードで進む（PC・カメラ不要）
+        </button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Sunpath AR Viewer v0.1.0 &middot; MIT License &middot; 100% Local Processing</span>
+    </footer>
+  </main>
+
+  <script src="./diagnostics.js"></script>
+</body>
+</html>

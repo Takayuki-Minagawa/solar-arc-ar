@@ -1,0 +1,14 @@
+{
+  "name": "sunpath-ar-viewer",
+  "version": "0.1.0",
+  "description": "Solar Path AR Viewer & Sky Daylight Chart Tool - Zero-build static Web App",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "node --check diagnostics.js app/limits.js app/wake-lock.js app/solar.js app/analysis.js app/sensor.js app/export.js app/import.js app/app.js tests/solar.test.js tests/analysis.test.js tests/sensor.test.js tests/diagnostics.test.js tests/wake-lock.test.js tests/package-io.test.js tests/app-lifecycle.test.js tests/html.test.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "license": "MIT"
+}

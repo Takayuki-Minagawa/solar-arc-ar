@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>太陽軌道 ARビューア ＆ 天空日照グラフツール</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div id="mainContent" class="app-shell">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <img src="../favicon.svg" alt="" class="brand-logo">
+        <div>
+          <h1 class="app-title" data-i18n="appTitle">太陽軌道 ARビューア</h1>
+          <span id="modeBadge" class="mode-pill">SIMULATOR</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="helpBtn" class="icon-btn" aria-haspopup="dialog" aria-controls="helpModal" data-i18n="helpBtn">?</button>
+        <button type="button" id="langToggle" class="icon-btn" aria-label="Language">EN</button>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Theme">☀️</button>
+        <a href="../index.html" class="icon-btn" aria-label="Diagnostics" title="Diagnostics">⚙</a>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Location and Date">
+      <div class="loc-grid">
+        <div class="field-group">
+          <label class="field-label" for="citySelect" data-i18n="cityLabel">都市プリセット / 位置</label>
+          <select id="citySelect" class="select"></select>
+        </div>
+        <div class="field-group">
+          <span class="field-label">&nbsp;</span>
+          <button type="button" id="gpsBtn" class="btn btn-compact" data-i18n="gpsBtn">GPS取得</button>
+        </div>
+      </div>
+      <div class="loc-subgrid">
+        <div class="field-group">
+          <label class="field-label" for="latInput" data-i18n="latLabel">緯度 (°)</label>
+          <input type="number" id="latInput" class="input" step="0.0001" min="-89.9" max="89.9" value="35.6812">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="lonInput" data-i18n="lonLabel">経度 (°)</label>
+          <input type="number" id="lonInput" class="input" step="0.0001" min="-180" max="180" value="139.7671">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="dateInput" data-i18n="dateLabel">対象日</label>
+          <input type="date" id="dateInput" class="input">
+        </div>
+      </div>
+    </section>
+
+    <div id="statusBar" class="status-bar" role="status" aria-live="polite" data-i18n="statusReady">
+      準備完了：画面をドラッグして空を見回すか、カメラARに切り替えてください。
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Views">
+      <button type="button" id="tabAr" class="tab-btn" role="tab" aria-selected="true" aria-controls="panelAr" data-i18n="tabAr">
+        ARビュー
+      </button>
+      <button type="button" id="tabAnalysis" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelAnalysis" data-i18n="tabAnalysis">
+        サンパス図・日照分析
+      </button>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid" aria-label="Summary KPIs">
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiCurrentSunLabel">現在の太陽（高度 / 方位）</div>
+        <div id="kpiCurrentSun" class="kpi-value">--° / --°</div>
+        <div id="kpiCurrentSunSub" class="kpi-sub">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiTodayLabel">対象日の推定日照</div>
+        <div id="kpiTodayHours" class="kpi-value">-- h</div>
+        <div id="kpiTodaySub" class="kpi-sub">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiWinterLabel">冬至（12/22）推定日照</div>
+        <div id="kpiWinterHours" class="kpi-value">-- h</div>
+        <div id="kpiWinterSub" class="kpi-sub">--</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label" data-i18n="kpiSummerLabel">夏至（6/21）推定日照</div>
+        <div id="kpiSummerHours" class="kpi-value">-- h</div>
+        <div id="kpiSummerSub" class="kpi-sub">--</div>
+      </div>
+    </section>
+
+    <!-- AR View Tab Panel -->
+    <section id="panelAr" class="tab-panel" role="tabpanel" aria-labelledby="tabAr">
+      <div class="ar-stage">
+        <video id="cameraVideo" class="ar-video" autoplay playsinline muted></video>
+        <canvas id="arCanvas" class="ar-canvas" width="420" height="525"></canvas>
+        <div id="arHintBadge" class="ar-hint-badge" data-i18n="arDragHint">ドラッグで視線移動</div>
+      </div>
+
+      <div class="card">
+        <div class="btn-row">
+          <button type="button" id="recordPointBtn" class="btn btn-primary" data-i18n="recordPointBtn">
+            ＋ 照準位置を建物輪郭に記録
+          </button>
+          <button type="button" id="toggleCameraBtn" class="btn" data-i18n="cameraStartBtn">
+            カメラAR開始
+          </button>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" id="loadDemoBtn" class="btn btn-warn" data-i18n="loadDemoBtn">
+            デモ建物シルエット読込
+          </button>
+          <button type="button" id="calibrateSunBtn" class="btn" data-i18n="calibrateSunBtn">
+            現在太陽に合わせる
+          </button>
+          <button type="button" id="clearSkylineBtn" class="btn btn-danger btn-compact" data-i18n="clearSkylineBtn">
+            輪郭クリア
+          </button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label for="headingOffsetSlider" data-i18n="offsetLabel">手動方位オフセット較正</label>
+            <span>
+              <output id="headingOffsetOut">0°</output>
+              <button type="button" id="resetOffsetBtn" class="btn btn-compact" style="margin-left:4px;padding:2px 6px;" data-i18n="resetBtn">0に戻す</button>
+            </span>
+          </div>
+          <input type="range" id="headingOffsetSlider" class="range-input" min="-180" max="180" step="1" value="0">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <label for="fovSlider" data-i18n="fovLabel">カメラ垂直画角 (FOV)</label>
+            <output id="fovOut">60°</output>
+          </div>
+          <input type="range" id="fovSlider" class="range-input" min="35" max="90" step="1" value="60">
+        </div>
+
+        <div class="track-toggles" aria-label="Sun Path Tracks">
+          <label class="track-chip">
+            <input type="checkbox" id="showTodayTrack" checked>
+            <span class="swatch" style="background:#ffd166;"></span>
+            <span data-i18n="trackToday">対象日 (実線)</span>
+          </label>
+          <label class="track-chip">
+            <input type="checkbox" id="showSummerTrack" checked>
+            <span class="swatch" style="background:#ef476f;"></span>
+            <span data-i18n="trackSummer">夏至 (破線)</span>
+          </label>
+          <label class="track-chip">
+            <input type="checkbox" id="showEquinoxTrack" checked>
+            <span class="swatch" style="background:#06d6a0;"></span>
+            <span data-i18n="trackEquinox">春分/秋分 (一点鎖)</span>
+          </label>
+          <label class="track-chip">
+            <input type="checkbox" id="showWinterTrack" checked>
+            <span class="swatch" style="background:#00b4d8;"></span>
+            <span data-i18n="trackWinter">冬至 (点線)</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sunpath & Sunshine Analysis Tab Panel -->
+    <section id="panelAnalysis" class="tab-panel" role="tabpanel" aria-labelledby="tabAnalysis" hidden>
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="sunpathTitle">サンパス図（等距離天空投影）</span>
+          <button type="button" id="polarOrientationBtn" class="btn btn-compact" data-i18n="polarSouthUp">南上表示</button>
+        </div>
+        <div class="sunpath-wrap">
+          <canvas id="sunpathCanvas" class="sunpath-canvas" width="360" height="360"></canvas>
+        </div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button type="button" id="loadDemoAnalysisBtn" class="btn btn-warn" data-i18n="loadDemoBtn">デモ建物シルエット読込</button>
+          <button type="button" id="clearSkylineAnalysisBtn" class="btn btn-danger btn-compact" data-i18n="clearSkylineBtn">輪郭クリア</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head">
+            <label for="manualAzSlider" data-i18n="manualSkylineAz">手動編集：方位角</label>
+            <output id="manualAzOut">180° (S)</output>
+          </div>
+          <input type="range" id="manualAzSlider" class="range-input" min="0" max="355" step="5" value="180">
+          <div class="slider-head">
+            <label for="manualAltSlider" data-i18n="manualSkylineAlt">障害物仰角</label>
+            <output id="manualAltOut">0°</output>
+          </div>
+          <input type="range" id="manualAltSlider" class="range-input" min="0" max="85" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="chartTitle">月別 日照時間グラフ（理論 vs 実日照）</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="sunshineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="seasonalTableTitle">代表日別 日照時間サマリー</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-i18n="colSeason">区分</th>
+                <th data-i18n="colTheoretical">理論(h)</th>
+                <th data-i18n="colActual">実日照(h)</th>
+                <th data-i18n="colObstruct">遮蔽(%)</th>
+                <th data-i18n="colIntervals">日照時間帯</th>
+              </tr>
+            </thead>
+            <tbody id="seasonalTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span data-i18n="exportTitle">保存・エクスポート / 復元</span>
+        </div>
+        <div class="export-grid">
+          <button type="button" id="exportArPngBtn" class="btn" data-i18n="exportArPng">AR画像 PNG</button>
+          <button type="button" id="exportSunpathPngBtn" class="btn" data-i18n="exportSunpathPng">サンパス図 PNG</button>
+          <button type="button" id="exportCsvBtn" class="btn" data-i18n="exportCsv">日照データ CSV</button>
+          <button type="button" id="exportJsonBtn" class="btn" data-i18n="exportJson">復元用 JSON</button>
+          <button type="button" id="exportZipBtn" class="btn btn-primary" data-i18n="exportZip">一括 ZIP保存</button>
+          <button type="button" id="shareReportBtn" class="btn btn-success" data-i18n="shareReport">共有 (Share)</button>
+        </div>
+        <label class="file-import-label" for="importJsonInput">
+          <span data-i18n="importJsonLabel">📂 保存済み JSON を読み込んで復元</span>
+          <input type="file" id="importJsonInput" accept=".json,application/json">
+        </label>
+      </div>
+    </section>
+
+    <footer class="footer-links">
+      <a href="../legal/terms.html" data-i18n="termsLink">利用規約</a>
+      <a href="../legal/privacy.html" data-i18n="privacyLink">プライバシーポリシー</a>
+      <span>v0.1.0</span>
+    </footer>
+  </div>
+
+  <!-- Bilingual Simple Manual / Help Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="helpModalTitle" data-i18n="helpTitle">簡易マニュアル・免責事項</h2>
+        <button type="button" id="closeHelpBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <div id="helpModalBody" class="modal-body">
+        <!-- Populated dynamically in JA or EN -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Third-party libraries via jsDelivr CDN with verified SRI hashes -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+          integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"
+          integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG"
+          crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <!-- App modules -->
+  <script src="./limits.js"></script>
+  <script src="./wake-lock.js"></script>
+  <script src="./solar.js"></script>
+  <script src="./analysis.js"></script>
+  <script src="./sensor.js"></script>
+  <script src="./export.js"></script>
+  <script src="./import.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

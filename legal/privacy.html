@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー / Privacy Policy - 太陽軌道 ARビューア</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <a href="../index.html" class="back-link">← トップへ戻る / Back</a>
+    </header>
+    <article class="card legal-card">
+      <h1>プライバシーポリシー / Privacy Policy</h1>
+      <p class="muted">最終更新日 / Last updated: 2026-01-01 (v0.1.0)</p>
+
+      <h2>1. データの完全ローカル処理 / 100% Local Processing</h2>
+      <p>
+        本アプリは、カメラ映像、GPS位置情報（緯度・経度）、方位・傾きセンサー値、記録されたスカイラインデータ、およびエクスポートファイルをすべてお使いの端末（ブラウザ）内のみで処理します。これらの情報を外部サーバーへ送信・収集・保存することは一切ありません。
+      </p>
+      <p class="en-note">
+        All camera frames, GPS coordinates, orientation sensor data, skyline profiles, and exported files are processed strictly locally in your browser. Nothing is transmitted to any external server.
+      </p>
+
+      <h2>2. GPS位置情報の任意利用 / Optional Geolocation</h2>
+      <p>
+        GPS機能は任意です。位置情報の権限を許可しない場合でも、主要都市プリセット（東京・大阪・札幌など）または手動での緯度・経度入力によりすべての機能をご利用いただけます。
+      </p>
+
+      <h2>3. ブラウザストレージの利用 / Browser Storage</h2>
+      <ul>
+        <li><code>sessionStorage</code>：センサー診断結果プロファイル（<code>sunpath_profile</code>）および利用規約同意状態を一時保存します（タブを閉じると消去されます）。</li>
+        <li><code>localStorage</code>：表示テーマ（ダーク／ライト）および表示言語（日本語／英語）の設定のみを保存します。</li>
+      </ul>
+
+      <h2>4. 外部CDNの利用 / External CDN Resources</h2>
+      <p>
+        本アプリはグラフ描画ライブラリ（Chart.js v4.5.1）およびZIP生成ライブラリ（JSZip v3.10.1）を jsDelivr CDN（<code>cdn.jsdelivr.net</code>）からサブリソース整合性（SRI）ハッシュ検証付きで読み込みます。ページ読み込み時にCDNサーバーへ一般的なHTTPリクエスト（IPアドレスやUser-Agent等）が送信される場合があります。
+      </p>
+      <p class="en-note">
+        Chart.js v4.5.1 and JSZip v3.10.1 are loaded from jsDelivr CDN with Subresource Integrity (SRI) verification. No personal measurement data or location is sent to the CDN.
+      </p>
+
+      <h2>5. 解析ツール・Cookie / Analytics &amp; Cookies</h2>
+      <p>
+        本アプリはアクセス解析ツール（Google Analytics等）、広告トラッカー、追跡用Cookieを一切使用していません。
+      </p>
+    </article>
+  </main>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sunpath_theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,7 +1,8 @@
 # 太陽軌道 ARビューア ＆ 天空日照グラフツール (Sunpath AR Viewer)
 
 > **v0.1.0** — ビルド不要・依存ゼロの静的 Web アプリ（GitHub Pages 対応）  
-> Zero-build, zero-npm-dependency static Web App for AR Solar Path visualization & Sky Daylight analysis.
+> Zero-build, zero-npm-dependency static Web App for AR Solar Path visualization & Sky Daylight analysis.  
+> 🌐 **Live Demo**: https://takayuki-minagawa.github.io/solar-arc-ar/
 
 ## 概要 / Overview
 
@@ -65,4 +66,3 @@ python3 -m http.server 8080
 
 - 本体：[MIT License](./LICENSE)
 - サードパーティ（Chart.js v4.5.1 / JSZip v3.10.1）：[THIRD-PARTY-NOTICES](./THIRD-PARTY-NOTICES)
-# solar-arc-ar

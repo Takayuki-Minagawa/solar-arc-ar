@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.env
+.env.*
+coverage/
+
+# Local planning / specification notes
+04_太陽軌道AR_天空日照グラフ.md
+作業計画_AI仕様書.md

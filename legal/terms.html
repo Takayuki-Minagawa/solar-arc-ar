@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>利用規約 / Terms of Use - 太陽軌道 ARビューア</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../diagnostics.css">
+</head>
+<body>
+  <main class="container">
+    <header class="top-bar">
+      <a href="../index.html" class="back-link">← トップへ戻る / Back</a>
+    </header>
+    <article class="card legal-card">
+      <h1>利用規約 / Terms of Use</h1>
+      <p class="muted">最終更新日 / Last updated: 2026-01-01 (v0.1.0)</p>
+
+      <h2>1. 本アプリの目的と位置づけ / Purpose &amp; Scope</h2>
+      <p>
+        「太陽軌道 ARビューア ＆ 天空日照グラフツール」（以下「本アプリ」）は、スマートフォンのカメラ・方位・傾きセンサーおよび天文計算を用いて、太陽の軌道や周辺障害物による日照時間の目安を簡易的に可視化する参考用途のWebアプリケーションです。
+      </p>
+      <p class="en-note">
+        "Sunpath AR Viewer &amp; Sky Daylight Chart Tool" is a reference-only web application that visualizes approximate solar paths and daylight duration using astronomical formulas and device sensors.
+      </p>
+
+      <h2>2. 重要な免責事項（磁気コンパス誤差・法的日影計算の除外） / Disclaimer</h2>
+      <ul>
+        <li>
+          <strong>磁気センサーの誤差：</strong>特に鉄筋コンクリート造（RC）・鉄骨造（S）の建物内や周辺、車両・配電盤・金属製手すり付近では地磁気センサーに大きな誤差（数十度以上）が生じます。必ず手動方位較正または実際の太陽位置による較正を併用してください。
+        </li>
+        <li>
+          <strong>簡易計算の限界：</strong>本アプリの天文計算・透視投影・スカイライン遮蔽計算は簡易モデルであり、大気差、地形起伏、窓枠・庇の三次元形状、雲量・気象条件は考慮されません。
+        </li>
+        <li>
+          <strong>法的・専門用途への不使用：</strong>建築基準法に基づく日影規制検討、採光計算、確認申請図書、不動産契約上の重要事項説明、太陽光発電の発電量保証などの専門・法的判断には使用しないでください。必ず専門のCAD・日影計算ソフトウェアおよび有資格者の検証を用いてください。
+        </li>
+        <li>
+          <strong>安全上の注意：</strong>カメラを空に向ける際、太陽を肉眼で直接見つめないでください。また、歩行中や段差・道路・高所付近での操作は危険ですので、周囲の安全を確認し立ち止まって操作してください。
+        </li>
+      </ul>
+      <p class="en-note">
+        Important: Compass readings can be heavily distorted near reinforced concrete, steel frames, or metal objects. Always verify or calibrate heading manually. Do NOT use this tool for legal shadow regulations, daylight building-code compliance, or professional engineering certification. Never stare directly at the sun.
+      </p>
+
+      <h2>3. 無保証および責任の制限 / No Warranty</h2>
+      <p>
+        本アプリは「現状有姿（AS IS）」で提供され、正確性、完全性、特定目的への適合性についていかなる保証も行いません。本アプリの利用または利用不能により生じた損害について、開発者は一切の責任を負いません。
+      </p>
+
+      <h2>4. 知的財産権とオープンソースライセンス / License</h2>
+      <p>
+        本アプリのソースコードは MIT License の下で公開されています。サードパーティライブラリ（Chart.js, JSZip）のライセンスは <code>THIRD-PARTY-NOTICES</code> を参照してください。
+      </p>
+    </article>
+  </main>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sunpath_theme');
+        if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
